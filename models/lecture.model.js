@@ -42,10 +42,10 @@ const lectureSchema = new mongoose.Schema({
 
 //[re hooks]
 
-lectureSchema.pre('save',function(next){
+lectureSchema.pre('save',function(){
     if(this.duration){
         this.duration = Math.round(this.duration*100)/100;
     }
-    next();
 });
 
+export const Lecture = mongoose.model('Lecture',lectureSchema);

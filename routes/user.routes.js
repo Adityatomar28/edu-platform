@@ -1,11 +1,13 @@
-import { authenticateUser, createUserAccount, signOutUser } from "../controllers/user.controllers";
-import express from express;
+import express from "express";
+import { authenticateUser, createUserAccount, getCurrentUserProfile, signOutUser } from "../controllers/user.controllers.js";
+import { isAuthenticated } from "../middleware/auth.middleware.js";
+import { validateSignin, validateSignup } from "../middleware/validaton.middleware.js";
 
 const router = express.Router()
 
-router.get('/signup',createUserAccount);
-router.get('/signup',authenticateUser);
-router.get("/signup",signOutUser);
-
+router.post('/signup',validateSignup,createUserAccount);
+router.post('/signin',validateSignin,authenticateUser);
+router.post('/signout',signOutUser);
+router.get('/profile',isAuthenticated,getCurrentUserProfile);
 
 export default router;

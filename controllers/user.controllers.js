@@ -1,13 +1,13 @@
 //i want to create a method that will create a user account
 import {User} from "../models/user.model.js";
-import { ApiError, catchAsync } from "../middleware/error.middleware";
-import { generateToken } from "../utils/generateToken.js";
+import { ApiError, catchAsync } from "../middleware/error.middleware.js";
+import { cookieOptions, generateToken } from "../utils/generateToken.js";
 
 export const createUserAccount = catchAsync(async(req,res) => {
-    const {name,email,password,role = 'student'} = req.body
+    //role is not read from the body, otherwise anyone could sign up as admin
+    const {name,email,password} = req.body
 
-    //we will do validations globally
-    //
+    //validations are done in the route by validateSignup
     const existingUser = await User.findOne({email:email.toLowerCase()})
 
     if(existingUser){
@@ -17,8 +17,6 @@ export const createUserAccount = catchAsync(async(req,res) => {
         name,
         email:email.toLowerCase(),
         password,
-        role
-
     })
     await user.updateLastActive();
     generateToken(res,user,'Account created Successfully')
@@ -27,9 +25,10 @@ export const createUserAccount = catchAsync(async(req,res) => {
 export const authenticateUser = catchAsync(async(req,res) => {
     const {email,password} = req.body
 
-    const user = User.findOne({email:email.toLowerCase()}).select('+password')
+    //password has select:false in the schema so we have to ask for it
+    const user = await User.findOne({email:email.toLowerCase()}).select('+password')
 
-    if(!user || (await user.comparePassword(password))){
+    if(!user || !(await user.comparePassword(password))){
         throw new ApiError("Invalid email or password",401);
     }
     await user.updateLastActive()
@@ -37,35 +36,27 @@ export const authenticateUser = catchAsync(async(req,res) => {
 });
 
 
-export const signOutUser = catchAsync(async,(_,res) => {
-    res.cookie('token','',{maxAge:0})
+export const signOutUser = catchAsync(async(_,res) => {
+    res.clearCookie('token',cookieOptions())
     res.status(200).json({
         success:true,
-        message:"Singed out successfully",
+        message:"Signed out successfully",
     });
 });
-//want to create a middleware 
-export const getCurrentUserProfile = catchAsync(async(async(req,res) => {
-    const user = User.findById(req.id)
+
+//req.id is set by isAuthenticated
+export const getCurrentUserProfile = catchAsync(async(req,res) => {
+    const user = await User.findById(req.id)
       .populate({
-        path: " enrolledCourses.course",
+        path: "enrolledCourses.course",
         select: 'title thumbnail description'
       });
-      if(!user){
+    if(!user){
         throw new ApiError("User not found",404);
-      }
-      res.status(200).json({
+    }
+    //toJSON already includes the totalEnrolledCourses virtual
+    res.status(200).json({
         success:true,
-        data:{
-            ...user.tojson(),
-            totalEnrolledCourses : user.totalEnrolledCourses,
-
-        },
-      });
-}));
-
-
-
-
-export const test = catchAsync(async(async(req,res) => {}));
-
+        data:user,
+    });
+});
