@@ -10,6 +10,7 @@ import cookieParser from 'cookie-parser';
 import connectDB from './database/db.js'
 import healthRoutes from './routes/health.routes.js'
 import userRoutes from './routes/user.routes.js'
+import courseRoutes from './routes/course.routes.js'
 import razorpayRoutes from './routes/razorpay.routes.js'
 
 //step 1 create app from the express so that the all the functionality can be transfer to this app
@@ -67,6 +68,7 @@ app.use(hpp());
 //Api Routes
 app.use("/health",healthRoutes);
 app.use("/api/v1/user",userRoutes);
+app.use("/api/v1/course",courseRoutes);
 app.use("/api/v1/payment",razorpayRoutes);
 
 

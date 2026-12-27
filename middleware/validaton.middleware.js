@@ -84,6 +84,55 @@ export const validateSignin = validate([
         .withMessage('Password is required')
 ]);
 
+// Course validation chains
+const courseText = (field, max) =>
+    body(field)
+        .isString()
+        .trim()
+        .isLength({ min: 1, max })
+        .withMessage(`${field} must be between 1 and ${max} characters`);
+
+const courseThumbnail = () =>
+    body('thumbnail').isURL().withMessage('Thumbnail must be a valid URL');
+
+const coursePrice = () =>
+    body('price').isFloat({ min: 0 }).withMessage('Price must be a non-negative number');
+
+const optionalCourseFields = () => [
+    courseText('subtitle', 200).optional(),
+    courseText('description', 5000).optional(),
+    body('level')
+        .optional()
+        .isIn(['beginner', 'intermediate', 'advanced'])
+        .withMessage('Please select a valid course level')
+];
+
+export const validateCreateCourse = validate([
+    courseText('title', 100),
+    courseText('category', 100),
+    coursePrice(),
+    courseThumbnail(),
+    ...optionalCourseFields()
+]);
+
+export const validateUpdateCourse = validate([
+    commonValidations.objectId('courseId'),
+    courseText('title', 100).optional(),
+    courseText('category', 100).optional(),
+    coursePrice().optional(),
+    courseThumbnail().optional(),
+    ...optionalCourseFields()
+]);
+
+export const validatePublishCourse = validate([
+    commonValidations.objectId('courseId'),
+    body('isPublished')
+        .isBoolean({ strict: true })
+        .withMessage('isPublished must be true or false')
+]);
+
+export const validatePagination = validate(commonValidations.pagination);
+
 export const validateCreateOrder = validate([
     body('courseId')
         .isMongoId()

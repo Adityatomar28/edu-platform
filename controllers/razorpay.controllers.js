@@ -23,7 +23,7 @@ export const createRazorpayOrder = catchAsync(async(req,res) =>{
     const userId = req.id
     const {courseId} = req.body
 
-    const course = await Course.findById(courseId)
+    const course = await Course.findOne({_id:courseId,isPublished:true}) //drafts cannot be bought
     if(!course) throw new ApiError("Course not found",404)
 
     const client = getRazorpay()
