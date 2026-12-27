@@ -1,4 +1,4 @@
-import {getDBStatus} from "../database/db";
+import { getConnectionStatus } from "../database/db.js";
 
 
 

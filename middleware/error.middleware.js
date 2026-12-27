@@ -1,8 +1,9 @@
 //makes easier to throw error
 export class ApiError extends Error {
-    constructor(message,statusCode){
+    constructor(message,statusCode = 500,errors = []){
         super(message);
         this.statusCode = statusCode
+        this.errors = errors //field level validation errors
         this.status = `${statusCode}`.startsWith('4') ? 'fail':'error'
         this.isOperational = true // optinal
 
@@ -20,5 +21,5 @@ export const catchAsync = (fn) => {
 //handle the jwt error
 
 export const handleJWTError = () => {
-    new ApiError('Invalid token.PLease log in again',401)
+    return new ApiError('Invalid token.PLease log in again',401)
 }

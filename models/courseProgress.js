@@ -1,9 +1,8 @@
 import mongoose from "mongoose";
 
 const lectureProgressSchema = new mongoose.Schema({
-    lectures:{
+    lecture:{
     type:mongoose.Schema.Types.ObjectId,
-    //this needds to be corrected canot pass self ref
     ref:'Lecture',
     required:[true,'Lecture reference is required']
     },
@@ -26,6 +25,12 @@ const courseProgressSchema = new mongoose.Schema({
         type:mongoose.Schema.Types.ObjectId,
         ref:"User",
         required:[true,"User refrence is required"],
+    },
+    //without this we cannot tell which course the progress belongs to
+    course:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Course",
+        required:[true,"Course reference is required"],
     },
     isCompleted:{
         type:Boolean,
@@ -51,21 +56,23 @@ const courseProgressSchema = new mongoose.Schema({
     toObject:{virtuals:true},
 }
 );
+//one progress document per user per course
+courseProgressSchema.index({user:1,course:1},{unique:true});
+
 //calcaualte course completion
-courseProgressSchema.pre('save',function(next){
+courseProgressSchema.pre('save',function(){
     if(this.lectureProgress.length > 0){
         const completedLectures = this.lectureProgress.filter(lp => lp.isCompleted).length
         this.completionPercentage = Math.round((completedLectures/this.lectureProgress.length)*100)
         this.isCompleted = this.completionPercentage === 100
     }
-    next()
 })
 
 //update last accessed
 courseProgressSchema.methods.updateAccessed = function(){
     this.lastAccessed = Date.now()
-    return this.save({ValidateBeforeSave:false})
+    return this.save({validateBeforeSave:false})
 }
 
-export const courseProgress = mongoose
+export const CourseProgress = mongoose.model('CourseProgress',courseProgressSchema);
 

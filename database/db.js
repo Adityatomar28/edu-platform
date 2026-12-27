@@ -1,4 +1,4 @@
-import mongoose, { mongo } from "mongoose";
+import mongoose from "mongoose";
 
 //How many it should try
 const MAX_RETRIES = 3
@@ -26,8 +26,8 @@ class DatabaseConnection{
         });
          mongoose.connection.on('disconnected',()=>{
             console.log("MongoDB Disconnected")
+            //mongoose reconnects by itself after the first successful connection
             this.isConnected = false;
-            this.handleDisConnection()
         });
         //this is the constructor and you are calling method outside the constructor it has no idea which method is called that's why context should be passed 
         process.on('SIGTERM',this.handleAppTermination.bind(this))
@@ -40,8 +40,6 @@ class DatabaseConnection{
             throw new Error("Mongo db URI is not defined in env variable");
         }
         const connectionOptions ={
-            UserNewUrlParser:true,
-            useUnifiedTopology:true,
             maxPoolSize:10,
             serverSelectionTimeoutMS:5000,
             // Prevent dead TCP connectio
@@ -66,23 +64,16 @@ class DatabaseConnection{
         if(this.retryCount <MAX_RETRIES){
             this.retryCount++;
             console.log(`Retrying connection... Attemp ${this.retryCount} of ${MAX_RETRIES}`)
-            await new Promise(resolve => setTimeout(() => {
-                resolve
-            },RETRY_INTERVAL))
+            await new Promise(resolve => setTimeout(resolve,RETRY_INTERVAL))
             return this.connect()
 
 
         }else{
-            console.error(`Failed to connect to MONGODB after ${MAX_RETRIES}`)
+            //throw so that index.js can stop the app instead of running without a database
+            throw new Error(`Failed to connect to MONGODB after ${MAX_RETRIES} retries`)
         }
     }
 
-    async handleDisConnection(){
-        if(!this.isConnected){
-         console.log("Attempting to reconnect to mongodb...")
-         this.connect()
-        }
-    }
     async handleAppTermination(){
         try {
             await mongoose.connection.close()
@@ -96,7 +87,7 @@ class DatabaseConnection{
     getConnectionStatus(){
         return{
             isConnected:this.isConnected,
-            readyState:mongoose.connection.host,
+            readyState:mongoose.connection.readyState,
             host:mongoose.connection.host,
             name:mongoose.connection.name,
         }

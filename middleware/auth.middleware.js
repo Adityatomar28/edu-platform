@@ -1,5 +1,5 @@
 import { ApiError, catchAsync } from "./error.middleware.js";
-import jwt, { decode } from 'jsonwebtoken'
+import jwt from 'jsonwebtoken'
 export const isAuthenticated = catchAsync(async(req,res,next) => {
     const token = req.cookies.token
 
@@ -7,11 +7,10 @@ export const isAuthenticated = catchAsync(async(req,res,next) => {
         throw new ApiError("You are not logged in",401);
     }
     try {
-    const decoded = jwt.verify(token,process.env.SECRET_KEY);
-    req.id = decoded.userId;
-    next()
+        const decoded = jwt.verify(token,process.env.SECRET_KEY);
+        req.id = decoded.userId;
     } catch (error) {
         throw new ApiError("JWT Token error",401);
     }
-    
+    next()
 })

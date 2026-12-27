@@ -1,5 +1,5 @@
 import { body, param, query, validationResult } from 'express-validator';
-import { AppError } from './error.middleware.js';
+import { ApiError } from './error.middleware.js';
 
 export const validate = (validations) => {
     return async (req, res, next) => {
@@ -16,7 +16,7 @@ export const validate = (validations) => {
             message: err.msg
         }));
 
-        throw new AppError('Validation failed', 400, extractedErrors);
+        throw new ApiError('Validation failed', 400, extractedErrors);
     };
 };
 
@@ -82,6 +82,19 @@ export const validateSignin = validate([
     body('password')
         .notEmpty()
         .withMessage('Password is required')
+]);
+
+export const validateCreateOrder = validate([
+    body('courseId')
+        .isMongoId()
+        .withMessage('Please provide a valid course ID')
+]);
+
+export const validatePaymentVerification = validate([
+    body(['razorpay_order_id', 'razorpay_payment_id', 'razorpay_signature'])
+        .isString()
+        .notEmpty()
+        .withMessage('Payment details are required')
 ]);
 
 export const validatePasswordChange = validate([

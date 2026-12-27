@@ -14,7 +14,7 @@ const courseSchema = new mongoose.Schema({
         maxLength:[200,'Course title cannot exceed 200 character']
     },
     description:{
-        type:string,
+        type:String,
         trim:true
     },
     category:{
@@ -51,7 +51,7 @@ const courseSchema = new mongoose.Schema({
     lecture: [
         {
             type:mongoose.Schema.Types.ObjectId,
-            ref:'lecture'
+            ref:'Lecture'
         }
     ],
     Instructor: 
@@ -65,6 +65,10 @@ const courseSchema = new mongoose.Schema({
         isPublished:{
             type:Boolean,
             default:false
+        },
+        totalLectures:{
+            type:Number,
+            default:0
         },
         totalDuration:{
             type:Number,
@@ -86,11 +90,10 @@ courseSchema.virtual('averageRating').get(function(){
 })
 
 //hooks
-courseSchema.pre('save',function (next){
+courseSchema.pre('save',function (){
     if(this.lecture){
         this.totalLectures = this.lecture.length
     }
-    next()
 })
 
 export const Course  = mongoose.model("Course",courseSchema);
